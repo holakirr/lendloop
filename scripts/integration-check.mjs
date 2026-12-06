@@ -6,6 +6,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 process.loadEnvFile(".env.local");
 if (
+  !["anonymous", "local"].includes(
+    (process.env.CONVEX_DEPLOYMENT ?? "").split(":")[0],
+  )
+)
+  throw new Error(
+    "Select an anonymous or local Convex deployment in .env.local; cloud targets are refused.",
+  );
+
+if (
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     process.env.NEXT_PUBLIC_CONVEX_URL ?? "",
   )
@@ -19,8 +28,6 @@ const run = (fn, args = {}, subject) =>
       [
         "convex",
         "run",
-        "--deployment",
-        "local",
         fn,
         JSON.stringify(args),
         ...(subject ? ["--identity", JSON.stringify({ subject })] : []),
@@ -96,8 +103,6 @@ const recorded = JSON.parse(
     [
       "convex",
       "run",
-      "--deployment",
-      "local",
       "--inline-query",
       `await ctx.db.query("notifications").withIndex("by_event", q => q.eq("eventId", ${JSON.stringify(event._id)})).collect()`,
     ],

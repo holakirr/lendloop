@@ -3,6 +3,15 @@ import { writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 process.loadEnvFile(".env.local");
+if (
+  !["anonymous", "local"].includes(
+    (process.env.CONVEX_DEPLOYMENT ?? "").split(":")[0],
+  )
+)
+  throw new Error(
+    "Select an anonymous or local Convex deployment in .env.local; cloud targets are refused.",
+  );
+
 if (!process.env.CLERK_SECRET_KEY?.startsWith("sk_test_"))
   throw new Error("Development Clerk instance required");
 const result = {};
@@ -39,15 +48,7 @@ writeFileSync(
 );
 execFileSync(
   "npx",
-  [
-    "convex",
-    "env",
-    "set",
-    "ADMIN_SUBJECTS",
-    result.admin.id,
-    "--deployment",
-    "local",
-  ],
+  ["convex", "env", "set", "ADMIN_SUBJECTS", result.admin.id],
   { stdio: "pipe" },
 );
 console.log(
