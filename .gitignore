@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.convex/
+test-results/
+playwright-report/
+*.tsbuildinfo
+coverage/
+
+.clerk/
