@@ -1,10 +1,9 @@
-import { assertLocalTarget } from "./local-target.mjs";
+import { loadLocalEvaluationEnv } from "./local-target.mjs";
 // Creates synthetic users in a disposable Clerk development instance only.
 import { writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
-process.loadEnvFile(".env.local");
-assertLocalTarget();
+loadLocalEvaluationEnv();
 if (!process.env.CLERK_SECRET_KEY?.startsWith("sk_test_"))
   throw new Error("Development Clerk instance required");
 const result = {};

@@ -7,14 +7,16 @@ const client = process.env.NEXT_PUBLIC_CONVEX_URL
   : null;
 export const authConfigured = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 export function Providers({ children }: { children: React.ReactNode }) {
-  if (!client) return children;
-  if (!authConfigured)
-    return <ConvexProvider client={client}>{children}</ConvexProvider>;
-  return (
-    <ClerkProvider>
+  const content = client ? (
+    authConfigured ? (
       <ConvexProviderWithClerk client={client} useAuth={useAuth}>
         {children}
       </ConvexProviderWithClerk>
-    </ClerkProvider>
+    ) : (
+      <ConvexProvider client={client}>{children}</ConvexProvider>
+    )
+  ) : (
+    children
   );
+  return authConfigured ? <ClerkProvider>{content}</ClerkProvider> : content;
 }

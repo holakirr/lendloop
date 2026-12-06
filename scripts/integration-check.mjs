@@ -1,12 +1,11 @@
-import { assertLocalTarget } from "./local-target.mjs";
+import { loadLocalEvaluationEnv } from "./local-target.mjs";
 import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.loadEnvFile(".env.local");
-assertLocalTarget();
+loadLocalEvaluationEnv();
 const parse = (text) => (text.trim() ? JSON.parse(text) : null);
 const run = (fn, args = {}, subject) =>
   parse(

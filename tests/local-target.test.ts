@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { it, expect } from "vitest";
 import { assertLocalTarget } from "../scripts/local-target.mjs";
 const base = {

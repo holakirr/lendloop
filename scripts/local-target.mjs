@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 // Evaluation scripts must not inherit a higher-priority cloud/self-hosted target.
 /** @param {Record<string, string | undefined>} [env] */
 export function assertLocalTarget(env = process.env) {
@@ -38,4 +39,11 @@ export function assertLocalTarget(env = process.env) {
     throw new Error(
       "Use the loopback HTTP origin of a disposable local Convex deployment.",
     );
+}
+
+// Match Convex CLI precedence: existing process env, then .env.local, then .env.
+export function loadLocalEvaluationEnv() {
+  process.loadEnvFile(".env.local");
+  if (existsSync(".env")) process.loadEnvFile(".env");
+  assertLocalTarget();
 }

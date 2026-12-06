@@ -1,8 +1,7 @@
-import { assertLocalTarget } from "./local-target.mjs";
+import { loadLocalEvaluationEnv } from "./local-target.mjs";
 // Optional synthetic catalog for a disposable local evaluation deployment.
 import { execFileSync } from "node:child_process";
-process.loadEnvFile(".env.local");
-assertLocalTarget();
+loadLocalEvaluationEnv();
 const subject = "synthetic-demo-lender";
 const run = (fn, args) => {
   const text = execFileSync(
