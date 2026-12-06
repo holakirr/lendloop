@@ -39,6 +39,7 @@ services:
       timeout: 5s
       retries: 10
   runners:
+    command: ["javascript"]
     image: n8nio/runners:2.50.7@sha256:328e0413dc9c3e724cecbd6e9e1da80f371792eb7b0ab18b97bae1abc633d25d
     environment:
       <<: *integration
