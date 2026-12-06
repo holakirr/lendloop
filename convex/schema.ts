@@ -14,6 +14,11 @@ export const eventState = v.union(
   v.literal("failed"),
 );
 export default defineSchema({
+  writeLimits: defineTable({
+    subject: v.string(),
+    minute: v.number(),
+    count: v.number(),
+  }).index("by_subject", ["subject"]),
   profiles: defineTable({ subject: v.string(), trusted: v.boolean() }).index(
     "by_subject",
     ["subject"],

@@ -10,7 +10,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && (
+            <aside className="demo-banner">
+              Portfolio demo · Fictional tool listings · Use synthetic
+              information. Notifications are logged mocks.
+            </aside>
+          )}
+          {children}
+        </Providers>
       </body>
     </html>
   );

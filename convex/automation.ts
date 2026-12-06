@@ -1,3 +1,4 @@
+import { writeIdentity } from "./lib/demo";
 import {
   internalAction,
   internalMutation,
@@ -167,7 +168,7 @@ export const error = internalMutation({
 export const retry = mutation({
   args: { eventId: v.id("events") },
   handler: async (ctx, { eventId }) => {
-    assert((await identity(ctx)).admin, "Admin access required.");
+    assert((await writeIdentity(ctx)).admin, "Admin access required.");
     const e = await ctx.db.get(eventId);
     assert(e && e.state === "failed", "Only failed events can be retried.");
     await ctx.db.patch(eventId, {

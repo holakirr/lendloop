@@ -1,0 +1,74 @@
+name: lendloop-demo
+x-integration: &integration
+  CONVEX_SITE_URL: ${CONVEX_SITE_URL:?required}
+  CONVEX_TO_N8N_SECRET: ${CONVEX_TO_N8N_SECRET:?required}
+  N8N_TO_CONVEX_SECRET: ${N8N_TO_CONVEX_SECRET:?required}
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.7@sha256:33bb79c41ffa1a0ed1bdb54a8b477ded52ff5c379ece151906c6b03defee93fd
+    environment:
+      <<: *integration
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?required}
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN:?required}
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_SECURE_COOKIE: "true"
+      GENERIC_TIMEZONE: UTC
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "168"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+    ports: ["127.0.0.1:5690:5678"]
+    volumes: ["n8n_data:/home/node/.n8n", "../n8n:/workflows:ro"]
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 160
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  runners:
+    image: n8nio/runners:2.50.7
+    environment:
+      <<: *integration
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN:?required}
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+      N8N_RUNNERS_MAX_CONCURRENCY: "2"
+      N8N_RUNNERS_TASK_TIMEOUT: "60"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+    volumes: ["./task-runners.json:/etc/n8n-task-runners.json:ro"]
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    mem_limit: 384m
+    cpus: 0.75
+    pids_limit: 100
+    restart: unless-stopped
+    depends_on: [n8n]
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    environment:
+      CONVEX_TO_N8N_SECRET: ${CONVEX_TO_N8N_SECRET:?required}
+    ports: ["${GATEWAY_BIND:-127.0.0.1}:5310:8080"]
+    read_only: true
+    mem_limit: 96m
+    cpus: 0.25
+    pids_limit: 64
+    restart: unless-stopped
+    depends_on:
+      n8n:
+        condition: service_healthy
+volumes:
+  n8n_data:
