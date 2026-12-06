@@ -33,6 +33,7 @@ export const list = query({
           )
             .map((e) => ({
               _id: e._id,
+              createdAt: e._creationTime,
               kind: e.kind,
               status: e.status,
               state: e.state,
@@ -40,7 +41,7 @@ export const list = query({
               deliveredAt: e.deliveredAt,
               error: e.error,
             }))
-            .sort((a, b) => (b.deliveredAt ?? 0) - (a.deliveredAt ?? 0)),
+            .sort((a, b) => b.createdAt - a.createdAt),
         })),
     );
   },

@@ -39,7 +39,15 @@ writeFileSync(
 );
 execFileSync(
   "npx",
-  ["convex", "env", "set", "ADMIN_SUBJECTS", result.admin.id],
+  [
+    "convex",
+    "env",
+    "set",
+    "ADMIN_SUBJECTS",
+    result.admin.id,
+    "--deployment",
+    "local",
+  ],
   { stdio: "pipe" },
 );
 console.log(

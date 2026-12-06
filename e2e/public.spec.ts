@@ -15,6 +15,7 @@ test("public experience and responsive layout", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Garden", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "All tools", exact: true }).click();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth", width);

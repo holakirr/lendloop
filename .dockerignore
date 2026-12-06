@@ -5,3 +5,5 @@ node_modules
 .convex
 playwright-report
 test-results
+
+.clerk

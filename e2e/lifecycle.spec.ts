@@ -84,7 +84,10 @@ test("lender and borrower lifecycle with actual Clerk sessions and Convex", asyn
     .getByRole("button", { name: "Mark returned", exact: true })
     .click();
   await expect(outgoing.locator(".status")).toHaveText("returned");
-  await incoming.locator("summary").click();
+  const activity = incoming.locator("details");
+  if ((await activity.getAttribute("open")) === null)
+    await activity.locator("summary").click();
+  await expect(activity).toHaveAttribute("open", "");
   await expect(
     incoming.getByText(/Mock notification logged/).first(),
   ).toBeVisible({ timeout: 30000 });
@@ -125,6 +128,11 @@ test("admin trust and removal through UI", async ({ browser }) => {
   const card = page
     .locator(".tool-card")
     .filter({ has: page.getByRole("heading", { name, exact: true }) });
+  const untrust = card.getByRole("button", {
+    name: "Remove trust",
+    exact: true,
+  });
+  if (await untrust.isVisible()) await untrust.click();
   await card.getByRole("button", { name: "Trust lender", exact: true }).click();
   await expect(card.getByText("Trusted lender", { exact: true })).toBeVisible();
   page.once("dialog", (d) => d.accept());

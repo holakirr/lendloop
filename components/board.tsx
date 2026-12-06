@@ -649,41 +649,43 @@ function Dashboard() {
                           <summary>
                             Automation activity · {loan.activity.length}
                           </summary>
-                          {loan.activity.map((a) => (
-                            <div key={a._id} className="activity-item">
-                              <span>
-                                {a.kind === "reminder"
-                                  ? "Overdue reminder"
-                                  : `${a.status} notification`}
-                              </span>
-                              <span>
-                                {a.state === "skipped"
-                                  ? "No longer needed"
-                                  : a.state === "delivered"
-                                    ? `Mock notification logged ${new Date(a.deliveredAt!).toLocaleString()}`
-                                    : a.state === "failed"
-                                      ? "Delivery failed"
-                                      : a.attempts
-                                        ? `Retry pending (${a.attempts}/5)`
-                                        : "Queued"}
-                              </span>
-                              {a.error && <p>{a.error}</p>}
-                              {me.admin && a.state === "failed" && (
-                                <button
-                                  disabled={busy}
-                                  className="text-button"
-                                  onClick={() =>
-                                    void act(
-                                      () => retry({ eventId: a._id }),
-                                      "Retry queued.",
-                                    )
-                                  }
-                                >
-                                  Retry delivery
-                                </button>
-                              )}
-                            </div>
-                          ))}
+                          <div className="activity-items">
+                            {loan.activity.map((a) => (
+                              <div key={a._id} className="activity-item">
+                                <span>
+                                  {a.kind === "reminder"
+                                    ? "Overdue reminder"
+                                    : `${a.status} notification`}
+                                </span>
+                                <span>
+                                  {a.state === "skipped"
+                                    ? "No longer needed"
+                                    : a.state === "delivered"
+                                      ? `Mock notification logged ${new Date(a.deliveredAt!).toLocaleString()}`
+                                      : a.state === "failed"
+                                        ? "Delivery failed"
+                                        : a.attempts
+                                          ? `Retry pending (${a.attempts}/5)`
+                                          : "Queued"}
+                                </span>
+                                {a.error && <p>{a.error}</p>}
+                                {me.admin && a.state === "failed" && (
+                                  <button
+                                    disabled={busy}
+                                    className="text-button"
+                                    onClick={() =>
+                                      void act(
+                                        () => retry({ eventId: a._id }),
+                                        "Retry queued.",
+                                      )
+                                    }
+                                  >
+                                    Retry delivery
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
                         </details>
                       </article>
                     ))}

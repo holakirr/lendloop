@@ -20,11 +20,18 @@ This record describes observed checks, not a production-readiness guarantee.
 - All three workflow JSON exports imported and published in n8n. Failed webhook invokes the separate error workflow successfully.
 - npm audit reported zero known vulnerabilities after overriding transitive `ws` to the patched release.
 
-## Pending before publication
+## Final integration observations
 
-- Final signed overdue workflow and regression pass.
-- Independent review of the complete immutable diff and fixes.
-- GitHub CI and anonymous repository access.
+- Exact exported daily overdue workflow executed through n8n's Execute Workflow Trigger (same handler as the daily schedule).
+- Actual signed overdue fetch and write-back passed; repeat preparation retained one loan/day reminder.
+- Duplicate callbacks left one actual notification record in Convex.
+- Unsigned Convex HTTP and invalid n8n signatures rejected.
+- Cold-start integration test waits for n8n readiness; delivery is allowed to exercise the first scheduled retry.
+- Repeated browser tests exposed a live-update/native-details rendering issue. Activity now uses a stable event-creation order and a content wrapper; the repeated full browser suite passed after the fix.
+
+## Release gates
+
+Independent review covers the immutable implementation diff and every subsequent code delta. GitHub CI must pass on the final head before merge. The pull request records exact revision/check evidence. Anonymous repository access is checked before submission.
 
 ## Limits
 

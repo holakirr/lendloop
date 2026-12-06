@@ -19,6 +19,8 @@ const run = (fn, args = {}, subject) =>
       [
         "convex",
         "run",
+        "--deployment",
+        "local",
         fn,
         JSON.stringify(args),
         ...(subject ? ["--identity", JSON.stringify({ subject })] : []),
@@ -49,6 +51,19 @@ const post = async (path, data) => {
   assert.equal(r.status, 200);
   return r.json();
 };
+// Await the real editor/webhook process after a cold Docker start.
+let ready = false;
+for (let i = 0; i < 60; i++) {
+  try {
+    const response = await fetch("http://127.0.0.1:5678/healthz/readiness");
+    if (response.ok) {
+      ready = true;
+      break;
+    }
+  } catch {}
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+}
+assert.ok(ready, "n8n must be ready before creating the test event");
 const toolId = run(
   "tools:save",
   {
@@ -65,7 +80,7 @@ const loanId = run(
   "integration-borrower",
 );
 let event;
-for (let i = 0; i < 30; i++) {
+for (let i = 0; i < 90; i++) {
   event = run("loans:list", {}, "integration-lender").find(
     (l) => l._id === loanId,
   ).activity[0];
@@ -75,6 +90,25 @@ for (let i = 0; i < 30; i++) {
 assert.equal(event.state, "delivered", "Real n8n webhook must write back");
 await post("/automation/complete", { eventId: event._id });
 await post("/automation/complete", { eventId: event._id });
+const recorded = JSON.parse(
+  execFileSync(
+    "npx",
+    [
+      "convex",
+      "run",
+      "--deployment",
+      "local",
+      "--inline-query",
+      `await ctx.db.query("notifications").withIndex("by_event", q => q.eq("eventId", ${JSON.stringify(event._id)})).collect()`,
+    ],
+    { encoding: "utf8" },
+  ),
+);
+assert.equal(
+  recorded.length,
+  1,
+  "Duplicate callbacks must retain one actual notification record",
+);
 run(
   "loans:transition",
   { id: loanId, status: "approved" },

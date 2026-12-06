@@ -47,7 +47,7 @@ Then:
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Sign in to list or borrow. For administrator access, set the exact Clerk **user ID**, not an email address:
+Open [localhost:3000](http://localhost:3000). Sign in to list or borrow. Optionally populate a local synthetic catalog with `node scripts/seed-demo.mjs`. For administrator access, set the exact Clerk **user ID**, not an email address:
 
 ```sh
 npx convex env set ADMIN_SUBJECTS user_your_admin_id
@@ -139,7 +139,7 @@ Before production:
 
 - Use owned Clerk/Convex production instances, managed secrets, HTTPS ingress, appropriate regions and verified service agreements. Temporary accountless Clerk/local Convex are evaluation tools.
 - Isolate n8n editor access, use external task runners with restricted environment forwarding, disable insecure cookies, rotate directional keys, and monitor dead letters and error-workflow failures externally.
-- Add pagination and indexed status/date queries. This small-board implementation scans tools/loans ; a larger board requires a paginated queue, fair batching and load tests to prevent starvation. Do not use the unbounded catalog for an Internet-scale deployment.
+- Add pagination and indexed status/date queries. This small-board implementation scans tools/loans; a larger board requires a paginated queue, fair batching and load tests to prevent starvation. Do not use the unbounded catalog for an Internet-scale deployment.
 - Add per-user request/creation limits, administrator audit records, moderation, data-export/deletion procedures and a documented retention policy. Soft deletion intentionally retains histories; it is not an account erasure mechanism.
 - Add provider idempotency before replacing logged mocks with external notifications, reconciliation for ambiguous deliveries, deployment backups, tested restoration and alerting. Configure clock synchronization for signatures.
 - For a clinical product, perform a separate data-flow/threat assessment, define access purposes and minimum necessary fields, agree retention and contractual obligations, and validate the applicable requirements. This tool-sharing prototype makes no healthcare compliance claim.
