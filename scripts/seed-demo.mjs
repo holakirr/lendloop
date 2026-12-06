@@ -1,21 +1,8 @@
+import { assertLocalTarget } from "./local-target.mjs";
 // Optional synthetic catalog for a disposable local evaluation deployment.
 import { execFileSync } from "node:child_process";
 process.loadEnvFile(".env.local");
-if (
-  !["anonymous", "local"].includes(
-    (process.env.CONVEX_DEPLOYMENT ?? "").split(":")[0],
-  )
-)
-  throw new Error(
-    "Select an anonymous or local Convex deployment in .env.local; cloud targets are refused.",
-  );
-
-if (
-  !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
-    process.env.NEXT_PUBLIC_CONVEX_URL ?? "",
-  )
-)
-  throw new Error("Local development deployment required.");
+assertLocalTarget();
 const subject = "synthetic-demo-lender";
 const run = (fn, args) => {
   const text = execFileSync(

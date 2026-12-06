@@ -1,3 +1,4 @@
+import { assertLocalTarget } from "./local-target.mjs";
 import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
@@ -5,21 +6,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 process.loadEnvFile(".env.local");
-if (
-  !["anonymous", "local"].includes(
-    (process.env.CONVEX_DEPLOYMENT ?? "").split(":")[0],
-  )
-)
-  throw new Error(
-    "Select an anonymous or local Convex deployment in .env.local; cloud targets are refused.",
-  );
-
-if (
-  !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
-    process.env.NEXT_PUBLIC_CONVEX_URL ?? "",
-  )
-)
-  throw new Error("Run only against a disposable local Convex deployment.");
+assertLocalTarget();
 const parse = (text) => (text.trim() ? JSON.parse(text) : null);
 const run = (fn, args = {}, subject) =>
   parse(

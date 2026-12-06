@@ -12,7 +12,7 @@ This record describes observed checks, not a production-readiness guarantee.
 ## Observed so far
 
 - Lint and TypeScript checks passed.
-- 15 backend/signature tests passed, including stale-reminder suppression and dispatch failures.
+- Backend/signature and local-target regression tests passed, including stale-reminder suppression, dispatch failures and refusal of overriding cloud credentials.
 - Production build passed with the complete Clerk integration.
 - Actual Clerk browser sessions completed listing create/edit, borrowing, approval, return, automation activity, deletion, administrator trust/removal.
 - Public browser tested at 1440 px and 390 px without horizontal overflow.
