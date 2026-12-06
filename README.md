@@ -6,7 +6,7 @@ A neighborhood tool-lending board built with **Next.js App Router, TypeScript, C
 
 ## What you can do
 
-- Visitors see tool names and categories, without owner details or descriptions.
+- Visitors see currently available tool names and categories, without owner details or descriptions. Active and overdue loans stay out of the public catalog until returned.
 - Members browse/filter/search listings, create/edit/remove their own tools, request inclusive UTC date ranges, and track incoming and outgoing requests.
 - Lenders approve or decline; borrowers cancel pending requests. Either participant can record a return.
 - Admins can remove any listing, inspect every loan, mark a lender trusted, inspect workflow failures and retry exhausted deliveries.

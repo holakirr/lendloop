@@ -352,3 +352,21 @@ it("records actual dispatch errors without leaking response bodies", async () =>
     vi.unstubAllGlobals();
   }
 });
+
+it("public catalog hides current and overdue loans, and restores returned tools", async () => {
+  const { t, owner, borrower } = setup();
+  const toolId = await owner.mutation(api.tools.save, form);
+  const id = await borrower.mutation(api.loans.request, {
+    toolId,
+    start: new Date().toISOString().slice(0, 10),
+    end: end(),
+  });
+  await owner.mutation(api.loans.transition, { id, status: "approved" });
+  expect(await t.query(api.tools.publicList)).toEqual([]);
+  vi.advanceTimersByTime(5 * 86400000);
+  expect(await t.query(api.tools.publicList)).toEqual([]);
+  await owner.mutation(api.loans.transition, { id, status: "returned" });
+  expect(await t.query(api.tools.publicList)).toEqual([
+    { name: form.name, category: form.category },
+  ]);
+});

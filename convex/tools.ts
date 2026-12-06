@@ -46,10 +46,16 @@ function clean(a: {
 }
 export const publicList = query({
   args: {},
-  handler: async (ctx) =>
-    (await ctx.db.query("tools").collect())
-      .filter((t) => !t.deleted)
-      .map((t) => ({ name: t.name, category: t.category })),
+  handler: async (ctx) => {
+    const occupied = new Set(
+      (await ctx.db.query("loans").collect())
+        .filter((loan) => loan.status === "approved" && loan.start <= today())
+        .map((loan) => loan.toolId),
+    );
+    return (await ctx.db.query("tools").collect())
+      .filter((tool) => !tool.deleted && !occupied.has(tool._id))
+      .map((tool) => ({ name: tool.name, category: tool.category }));
+  },
 });
 export const me = query({
   args: {},
