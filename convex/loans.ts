@@ -1,3 +1,4 @@
+import { writeIdentity, loanCapacity } from "./lib/demo";
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { assert, identity } from "./lib/auth";
@@ -49,7 +50,7 @@ export const list = query({
 export const request = mutation({
   args: { toolId: v.id("tools"), start: v.string(), end: v.string() },
   handler: async (ctx, args) => {
-    const user = await identity(ctx);
+    const user = await writeIdentity(ctx);
     validateDates(args.start, args.end);
     const tool = await ctx.db.get(args.toolId);
     assert(tool && !tool.deleted, "Listing is no longer available.");
@@ -75,6 +76,7 @@ export const request = mutation({
       ),
       "You already have a pending request for those dates.",
     );
+    await loanCapacity(ctx);
     const id = await ctx.db.insert("loans", {
       ...args,
       owner: tool.owner,
@@ -98,7 +100,7 @@ export const transition = mutation({
     ),
   },
   handler: async (ctx, { id, status }) => {
-    const user = await identity(ctx);
+    const user = await writeIdentity(ctx);
     const loan = await ctx.db.get(id);
     assert(loan, "Request not found.");
     if (status === "approved" || status === "declined") {

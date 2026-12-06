@@ -1,0 +1,9 @@
+# Insert inside the EXISTING HTTPS virtual host, before its default reverse_proxy.
+# Only this path reaches the signed LendLoop gateway. Other site paths keep their upstream.
+handle /lendloop-webhook {
+    request_body {
+        max_size 16KB
+    }
+    reverse_proxy {$LENDLOOP_GATEWAY_UPSTREAM}
+}
+# Enclose the host's existing reverse_proxy in handle { ... } so it remains the fallback.

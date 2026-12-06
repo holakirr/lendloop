@@ -4,6 +4,12 @@ Borrow what you need. Lend what you don’t.
 
 A neighborhood tool-lending board built with **Next.js App Router, TypeScript, Clerk, Convex and n8n**. It includes a real authentication integration, server-side authorization, transactional reservations, and signed, retryable automation. Notifications are deliberately **logged mocks** stored in Convex; no email or messaging provider is needed.
 
+## Public demo
+
+[LendLoop demo](https://lendloop.holakirr.com) — no local setup. Visitors can view the public catalog; create an account with email and password to try member actions. Use synthetic information. Listings are fictional and notifications are logged mocks. Admin access stays private.
+
+The hosted demo caps successful writes at 20 per account per minute, active listings at 10 per account, stored listings at 60 and stored loan requests at 300. See [deployment and recovery instructions](deploy/README.md) for the isolated automation setup.
+
 ## What you can do
 
 - Visitors see currently available tool names and categories, without owner details or descriptions. Active and overdue loans stay out of the public catalog until returned.

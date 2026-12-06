@@ -1,3 +1,4 @@
+import { writeIdentity, listingCapacity } from "./lib/demo";
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { assert, identity } from "./lib/auth";
@@ -100,7 +101,7 @@ export const list = query({
 export const save = mutation({
   args: { ...fields, id: v.optional(v.id("tools")) },
   handler: async (ctx, args) => {
-    const user = await identity(ctx);
+    const user = await writeIdentity(ctx);
     const data = clean(args);
     if (args.id) {
       const tool = await ctx.db.get(args.id);
@@ -111,6 +112,7 @@ export const save = mutation({
       await ctx.db.patch(args.id, data);
       return args.id;
     }
+    await listingCapacity(ctx, user.subject);
     return ctx.db.insert("tools", {
       ...data,
       owner: user.subject,
@@ -121,7 +123,7 @@ export const save = mutation({
 export const remove = mutation({
   args: { id: v.id("tools") },
   handler: async (ctx, { id }) => {
-    const user = await identity(ctx);
+    const user = await writeIdentity(ctx);
     const tool = await ctx.db.get(id);
     assert(
       tool && !tool.deleted && (tool.owner === user.subject || user.admin),
@@ -146,7 +148,7 @@ export const remove = mutation({
 export const trust = mutation({
   args: { owner: v.string(), trusted: v.boolean() },
   handler: async (ctx, { owner, trusted }) => {
-    assert((await identity(ctx)).admin, "Admin access required.");
+    assert((await writeIdentity(ctx)).admin, "Admin access required.");
     assert(
       await ctx.db
         .query("tools")
