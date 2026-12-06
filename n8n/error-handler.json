@@ -1,0 +1,58 @@
+{
+  "id": "lendloop-errors",
+  "name": "LendLoop · visible workflow failures",
+  "nodes": [
+    {
+      "id": "errors",
+      "name": "Workflow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "Record failure reference",
+      "name": "Record failure reference",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nfunction secret(name) { const value = $env[name]; if (!value || value.length < 32) throw new Error('Integration secret is not configured'); return value; }\nfunction seal(data) { const timestamp = Math.floor(Date.now()/1000).toString(); const payload = Buffer.from(JSON.stringify(data)).toString('base64'); const signature = crypto.createHmac('sha256', secret('N8N_TO_CONVEX_SECRET')).update(timestamp + '.' + payload).digest('hex'); return {timestamp,payload,signature}; }\nfunction open(e) { if (!e || !/^\\d{10}$/.test(e.timestamp) || Math.abs(Date.now()/1000-Number(e.timestamp))>300 || typeof e.payload!=='string' || e.payload.length>500000 || !/^[a-f0-9]{64}$/.test(e.signature)) throw new Error('Invalid or expired envelope'); const expected=crypto.createHmac('sha256',secret('CONVEX_TO_N8N_SECRET')).update(e.timestamp+'.'+e.payload).digest(); if (!crypto.timingSafeEqual(expected,Buffer.from(e.signature,'hex'))) throw new Error('Invalid signature'); return JSON.parse(Buffer.from(e.payload,'base64').toString('utf8')); }\nasync function call(path, data) { const url=$env.CONVEX_SITE_URL; if(!url) throw new Error('Convex URL is not configured'); const response=await this.helpers.httpRequest({method:'POST',url:url+path,body:seal(data),json:true,timeout:20000}); return open(response); }\nconst input=$input.first().json; const executionId=String(input.execution?.id??'unknown').slice(0,100); const workflow=String(input.workflow?.id??'unknown').slice(0,100);\nawait call.call(this,'/automation/error',{executionId,workflow});\nreturn [{json:{ok:true,executionId,workflow}}];"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Workflow failed": {
+      "main": [
+        [
+          {
+            "node": "Record failure reference",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveExecutionProgress": false,
+    "executionTimeout": 120
+  },
+  "pinData": {},
+  "versionId": "00000000-0000-4000-8000-000000000001",
+  "tags": []
+}
